@@ -158,7 +158,7 @@
 <div class="max-w-6xl mx-auto">
     <div class="flex justify-between items-center mb-8">
         <h1 class="text-3xl font-bold text-gray-900">Blog Management</h1>
-        <button 
+        <button type="button"
             onclick={() => { editingPostId = null; isEditorOpen = true; }} 
             class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-bold transition-all shadow-md"
         >
@@ -270,7 +270,7 @@
                             <div class="text-xs uppercase font-bold text-gray-400 mb-3 tracking-wider flex justify-between items-center">
                                 <span>Markdown Editor</span>
                                 <div class="flex items-center space-x-3">
-                                    <button 
+                                    <button type="button"
                                         class="cursor-pointer bg-blue-400 hover:bg-blue-600 text-black px-3 py-1 rounded flex items-center transition-colors shadow-sm"
                                         onclick={handleInsertGridTemplate}
                                     >
@@ -376,7 +376,7 @@
                             {/if}
                         </td>
                         <td class="px-6 py-4 text-right flex justify-end space-x-4">
-                            <button 
+                            <button type="button"
                                 onclick={() => openEditModal(post)}
                                 class="text-blue-600 hover:text-blue-800 font-medium text-sm"
                             >
