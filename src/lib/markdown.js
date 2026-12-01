@@ -2,7 +2,7 @@
 import { Marked } from 'marked';
 
 // Styling for all image captions (single images and grids)
-const CAPTION_CLASSES = 'mt-2 text-xs italic text-gray-500';
+const CAPTION_CLASSES = 'mt-2 text-xs italic text-center text-gray-500';
 
 /** @param {string} str */
 const escapeHtml = (str) =>
