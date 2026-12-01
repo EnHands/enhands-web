@@ -225,27 +225,26 @@
                     method="POST" 
                     action={editingPostId ? "?/update" : "?/create"} 
                     enctype="multipart/form-data"
-                    use:enhance={({ formData }) => {
+                    use:enhance={async ({ formData }) => {
                         isUploading = true;
                         
                         //We save the raw markdown to the DB, not the HTML!
                         formData.append('content', markdownText);
+
+                        // Compress the thumbnail BEFORE the form is sent (SvelteKit waits for this
+                        // async function before submitting). If compression fails, the original is uploaded.
+                        const imageFile = formData.get('image');
+                        if (imageFile instanceof File && imageFile.size > 0) {
+                            try {
+                                const options = { maxSizeMB: 0.5, maxWidthOrHeight: 1920, useWebWorker: true };
+                                const compressedThumbnail = await imageCompression(imageFile, options);
+                                formData.set('image', compressedThumbnail, imageFile.name);
+                            } catch (error) {
+                                console.error("Thumbnail compression error:", error);
+                            }
+                        }
                         
                         return async ({ result, update }) => {
-                            // Vor dem Senden an den Server checken wir das Thumbnail!
-                            const imageFile = formData.get('image');
-                            if (imageFile instanceof File && imageFile.size > 0) {
-                                try {
-                                    const options = { maxSizeMB: 0.5, maxWidthOrHeight: 1920, useWebWorker: true };
-                                    // Jetzt weiß TypeScript, dass imageFile ein File ist und erlaubt .size und .name
-                                    const compressedThumbnail = await imageCompression(imageFile, options);
-                                    
-                                    formData.set('image', compressedThumbnail, imageFile.name);
-                                } catch (error) {
-                                    console.error("Thumbnail compression error:", error);
-                                }
-                            }
-
                             isUploading = false;
                             if (result.type === 'failure') {
                                 // Keep the editor open so nothing gets lost
