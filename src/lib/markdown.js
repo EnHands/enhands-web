@@ -56,6 +56,10 @@ const marked = new Marked({
  * @returns {string}
  */
 export function renderBlogMarkdown(markdown) {
+    // Browsers turn every newline into "\r\n" when submitting a form, so saved posts
+    // contain Windows line endings. Normalize them, otherwise the GRID syntax won't match.
+    markdown = markdown.replace(/\r\n?/g, '\n');
+
     // Replaces a GRID block with a Tailwind grid of side-by-side images.
     // The optional quoted text on the opening line is one caption for the whole grid:
     //     ::: GRID "Caption"
