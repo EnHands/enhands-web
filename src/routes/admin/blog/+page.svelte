@@ -138,7 +138,8 @@
         setSelectedThumbnail(null);
         
         // Load the raw markdown from the database into the editor
-        markdownText = post.content ?? ''; 
+        // (normalized to "\n", the textarea would do the same on the first edit)
+        markdownText = (post.content ?? '').replace(/\r\n?/g, '\n');
         openEditor();
     }
 
