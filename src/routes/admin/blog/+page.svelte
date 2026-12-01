@@ -139,7 +139,27 @@
         
         // Load the raw markdown from the database into the editor
         markdownText = post.content ?? ''; 
+        openEditor();
+    }
+
+    function openNewPost() {
+        editingPostId = null;
+        openEditor();
+    }
+
+    // Snapshot of the form when the editor opened, to detect unsaved changes
+    let savedSnapshot = '';
+    const snapshot = () => JSON.stringify([title, slug, author, editors, date, markdownText, selectedThumbnail]);
+
+    function openEditor() {
+        savedSnapshot = snapshot();
         isEditorOpen = true;
+    }
+
+    // Used by Cancel and the × button: ask before throwing away unsaved changes
+    function requestCloseEditor() {
+        if (snapshot() !== savedSnapshot && !confirm('Close the editor without saving? Your unsaved changes will be lost.')) return;
+        closeEditor();
     }
 
     function closeEditor() {
@@ -159,7 +179,7 @@
     <div class="flex justify-between items-center mb-8">
         <h1 class="text-3xl font-bold text-gray-900">Blog Management</h1>
         <button type="button"
-            onclick={() => { editingPostId = null; isEditorOpen = true; }} 
+            onclick={openNewPost} 
             class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-bold transition-all shadow-md"
         >
             + New Post
@@ -239,7 +259,7 @@
                 >
                     <div class="p-6 border-b flex justify-between items-center bg-gray-50">
                         <input bind:value={title} name="title" placeholder="Post Title" class="text-2xl font-bold bg-transparent border-none focus:ring-0 w-full" required />
-                        <button type="button" onclick={closeEditor} class="text-gray-400 hover:text-gray-600 text-2xl px-2">&times;</button>
+                        <button type="button" onclick={requestCloseEditor} class="text-gray-400 hover:text-gray-600 text-2xl px-2">&times;</button>
                     </div>
 
                     <div class="grid grid-cols-2 md:grid-cols-5 gap-4 p-6 bg-white border-b">
@@ -320,7 +340,7 @@
                     </div>
 
                     <div class="p-4 border-t bg-gray-50 flex justify-end space-x-3">
-                        <button type="button" onclick={closeEditor} class="px-6 py-2 text-gray-600 font-medium hover:bg-gray-200 rounded-lg">Cancel</button>
+                        <button type="button" onclick={requestCloseEditor} class="px-6 py-2 text-gray-600 font-medium hover:bg-gray-200 rounded-lg">Cancel</button>
                         <div class="flex space-x-3">
                             <button 
                                 type="submit" 
